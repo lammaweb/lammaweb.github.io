@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238b63d0'/%3E%3Crect x='10' y='10' width='18' height='18' rx='4' fill='%23fff'/%3E%3Crect x='36' y='10' width='18' height='18' rx='4' fill='%23fff'/%3E%3Crect x='10' y='36' width='18' height='18' rx='4' fill='%23fff'/%3E%3Crect x='38' y='38' width='6' height='6' fill='%23fff'/%3E%3Crect x='48' y='48' width='6' height='6' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div class="bar"><div class="w nav">
@@ -43,7 +43,7 @@
 <div class="note" id="cNote" style="display:none"></div>
 <div class="live" id="cLive" style="display:none"><div><b style="color:#15803d">صفحتك معتمدة ومنشورة</b><div class="row" style="margin-top:8px"><input id="cUrl" readonly dir="ltr" style="flex:1;min-width:180px;padding:9px;border:1.5px solid var(--line);border-radius:12px;background:var(--m50)"><button class="btn sec sm" data-act="copyUrl">نسخ</button><a class="btn ghost sm" id="cOpen" target="_blank" rel="noopener">فتح</a></div></div>
 <div class="qrb"><div id="cQr"></div><button class="btn main sm" data-act="dlClientQr">تحميل QR للطباعة</button></div></div></div>
-<div class="card" id="cPrevCard"><h3>معاينة صفحتك</h3><div id="cPrevMsg" style="color:var(--muted);font-size:14px">هتظهر معاينة صفحتك هنا بعد ما نخلّص تصميمها ونعتمدها.</div><div id="cPrevNote" style="display:none;color:var(--wait);font-size:13px;font-weight:700;margin-bottom:8px">دي النسخة المنشورة حالياً، وتعديلاتك الجديدة هتظهر بعد اعتمادنا لها.</div><div class="frame" id="cFrame" style="display:none"><iframe class="pv" id="cPv" title="معاينة صفحتك" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="clipboard-write"></iframe></div></div>
+<div class="card" id="cPrevCard"><h3>معاينة صفحتك</h3><div id="cPrevMsg" style="color:var(--muted);font-size:14px">هتظهر معاينة صفحتك هنا بعد ما نخلّص تصميمها ونعتمدها.</div><div id="cPrevNote" style="display:none;color:var(--wait);font-size:13px;font-weight:700;margin-bottom:8px">دي النسخة المنشورة حالياً، وتعديلاتك الجديدة هتظهر بعد اعتمادنا لها.</div><div class="frame" id="cFrame" style="display:none"><div class="pvh" id="cPv" role="img" aria-label="معاينة صفحتك"></div></div></div>
 <form id="dataForm"><div id="fields"></div><button class="btn main full" type="submit">حفظ البيانات</button></form></div>
 </div></section>
 
@@ -54,7 +54,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-import {signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,collection,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,CONTACT_WA,DOMAIN,auth,db,$,esc,slugOf,KEYS,LAYS,IMGK,DATAIMG,mini,toast,errMsg,digits,intl,safe,lk,SZ,IC,PRESET,icoH,defDesign,normDesign,resolveItem,btn,grid,pageHTML,drawQr,qrPng,dl} from './shared.js?v=2';
+import {signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,collection,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,CONTACT_WA,DOMAIN,auth,db,$,esc,slugOf,KEYS,LAYS,IMGK,DATAIMG,mini,toast,errMsg,digits,intl,safe,lk,SZ,IC,PRESET,icoH,defDesign,normDesign,resolveItem,btn,grid,pageHTML,drawQr,qrPng,dl,mountPreview} from './shared.js?v=3';
 const CATS=['مطعم أو كافيه','عيادة أو مركز طبي','صيدلية','صالون أو سبا','محل أو متجر','شركة أو خدمات','أخرى'];
 const SECTIONS=[['بيانات النشاط',[['n','اسم النشاط *'],['cat','المجال','sel'],['bio','وصف مختصر','ta'],['city','العنوان أو المدينة'],['hours','مواعيد العمل']]],
 ['التواصل',[['ph','رقم الاتصال *','tel'],['wa','رقم الواتساب (لو مختلف)','tel'],['fb','فيسبوك','','اكتب رابط صفحتك'],['ig','إنستجرام','','اكتب رابط صفحتك'],['tt','تيك توك','','اكتب رابط صفحتك'],['web','الموقع الإلكتروني','','اكتب رابط موقعك'],['map','رابط الموقع على الخريطة','','الصق رابط الموقع من خرائط جوجل']]],
@@ -129,8 +129,9 @@ async function clientPreview(d){const ap=d.status==='approved',key=ap?[d.status,
  $('cPrevNote').style.display=ap&&d.changed?'block':'none';
  if(key===cPvKey)return;cPvKey=key;
  if(!ap){$('cFrame').style.display='none';$('cPrevMsg').style.display='block';return}
- try{const sn=await getDoc(doc(db,'public',d.slug||d.username));if(!sn.exists())throw 0;const h=pageHTML(sn.data(),safe(d.publishedUrl)||'');if(cPvUrl)URL.revokeObjectURL(cPvUrl);cPvUrl=URL.createObjectURL(new Blob([h],{type:'text/html;charset=utf-8'}));$('cPv').src=cPvUrl;$('cFrame').style.display='block';$('cPrevMsg').style.display='none'}catch(e){cPvKey='';$('cFrame').style.display='none';$('cPrevMsg').style.display='block'}}
+ try{const sn=await getDoc(doc(db,'public',d.slug||d.username));if(!sn.exists())throw 0;const h=pageHTML(sn.data(),safe(d.publishedUrl)||'');mountPreview($('cPv'),h);$('cFrame').style.display='block';$('cPrevMsg').style.display='none'}catch(e){cPvKey='';$('cFrame').style.display='none';$('cPrevMsg').style.display='block'}}
 
+{const ipEl=$('f_ip');if(ipEl){const hint=ipEl.parentElement.querySelector('.hint'),base=hint?hint.textContent:'';ipEl.addEventListener('input',()=>{if(!hint)return;const v=ipEl.value.trim(),ok=!v||/https?:\/\/|ipn\.eg/i.test(v);hint.textContent=ok?base:'ده مش رابط: هيظهر للعميل كنسخ بس. الصق رابط الدفع عشان يفتح التطبيق على طول.';hint.style.color=ok?'':'#b45309'})}}
 route();
 </script>
 </body>

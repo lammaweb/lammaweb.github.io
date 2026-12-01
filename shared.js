@@ -68,7 +68,7 @@ function resolveItem(it,D,dz){
  else if(ty==='wa'){const n=intl(val);if(!n)return null;x.h='https://wa.me/'+n;x.s=so||'ابدأ محادثة';x.e='ابدأ'}
  else if(ty==='mail'){if(!/^[^\s@<>"']+@[^\s@<>"']+$/.test(val))return null;x.h='mailto:'+val;x.s=so||val;x.e='راسلنا'}
  else if(ty==='copy'){x.v=val;x.s=so||(val.length>28?'اضغط للنسخ':val);x.e='نسخ'}
- else if(ty==='pay'){const u=(/^https?:\/\//i.test(val)||/ipn\.eg/i.test(val))?safe(val):'';if(u){x.h=u;x.s=so||'ادفع من التطبيق مباشرة';x.e='ادفع'}else{x.v=val;x.s=so||val;x.e='نسخ'}}
+ else if(ty==='pay'){const mm=val.match(/(?:https?:\/\/)?(?:[\w-]+\.)*ipn\.eg\/[^\s]*/i)||val.match(/https?:\/\/[^\s]+/i),u=mm?safe(mm[0]):'';if(u){x.h=u;x.s=so||'ادفع من التطبيق مباشرة';x.e='ادفع'}else{x.v=val;x.s=so||val;x.e='نسخ'}}
  else{const u=(!it.v&&['fb','ig','tt','web'].indexOf(src)>-1)?lk(src,val):safe(val);if(!u)return null;x.h=u;x.s=so||(src==='map'?'افتح الخريطة':'');x.e='زيارة'}
  return x}
 function btn(x,i,sh){const e=esc,st=' style="--i:'+i+'"',inner=icoH(x.ic,x.bg,x.sz,sh)+'<span class="tx"><b>'+e(x.t)+'</b>'+(x.s?'<small>'+e(x.s)+'</small>':'')+'</span>'+(x.e?'<span class="end">'+e(x.e)+'</span>':'');
@@ -129,4 +129,10 @@ function qrPng(url,name,color,file){
   x.fillStyle='#766d85';x.font='500 24px Cairo,Tahoma,sans-serif';x.fillText('امسح الكود لفتح صفحتنا',300,672);
   c.toBlob(b=>dl(b,file||'lamma-qr.png'),'image/png')},120)}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
-export {CONTACT_WA,DOMAIN,auth,db,$,esc,slugOf,KEYS,LAYS,IMGK,DATAIMG,mini,toast,errMsg,digits,intl,safe,lk,SZ,IC,PRESET,icoH,defDesign,normDesign,resolveItem,btn,grid,pageHTML,drawQr,qrPng,dl};
+function mountPreview(host,html){
+ try{const d=new DOMParser().parseFromString(html,'text/html'),css=(d.head.querySelector('style')||{}).textContent||'',root=host.shadowRoot||host.attachShadow({mode:'open'});
+  d.body.querySelectorAll('script,.sh,.tt').forEach(n=>n.remove());d.body.querySelectorAll('[onclick]').forEach(n=>n.removeAttribute('onclick'));
+  const st=css.replace(/:root\{/g,':host{').replace(/(^|\})body\{/g,'$1.sb{');
+  root.innerHTML='<style>'+st+':host{display:block}.pg{min-height:0!important}</style><div class="sb '+d.body.className+'">'+d.body.innerHTML+'</div>'}
+ catch(e){host.textContent='تعذر عرض المعاينة'}}
+export {mountPreview,CONTACT_WA,DOMAIN,auth,db,$,esc,slugOf,KEYS,LAYS,IMGK,DATAIMG,mini,toast,errMsg,digits,intl,safe,lk,SZ,IC,PRESET,icoH,defDesign,normDesign,resolveItem,btn,grid,pageHTML,drawQr,qrPng,dl};
